@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --color-bg: #000000;
+  --color-bg-elevated: #0c0c0c;
+  --color-surface: #141414;
+  --color-surface-soft: #1c1c1c;
+  --color-text: #ffffff;
+  --color-text-muted: rgba(255, 255, 255, 0.72);
+  --color-text-subtle: rgba(255, 255, 255, 0.56);
+  --color-border: rgba(255, 255, 255, 0.16);
+  --color-green: #007a3d;
+  --color-green-hover: #00964b;
+  --color-red: #ce1126;
+  --color-red-hover: #a80e1f;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --font-ar: var(--font-tajawal), Arial, sans-serif;
+  --font-latin-display: var(--font-rajdhani), var(--font-inter), sans-serif;
+  --font-latin-body: var(--font-inter), Arial, sans-serif;
+  --container-width: 1200px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.24);
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 180ms;
+  --duration-normal: 260ms;
+  --duration-slow: 600ms;
+  --gradient-hero: radial-gradient(ellipse at 70% 0%, rgba(0, 122, 61, 0.28), transparent 52%), linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.78) 100%);
+  --gradient-section: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.92) 100%);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg text-fg antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 2px;
+  }
+
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  html[lang="en"] :is(h1, h2, h3, h4, .btn) {
+    font-family: var(--font-rajdhani), var(--font-inter), sans-serif;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[1328px] px-5 md:px-8 xl:px-16;
+  }
+
+  .section {
+    @apply py-[52px] md:py-[68px] lg:py-[88px];
+  }
+
+  .btn {
+    @apply inline-flex h-12 items-center justify-center rounded-sm px-6 text-[15px] font-bold transition duration-normal ease-standard active:translate-y-px lg:h-[50px] lg:text-base;
+  }
+
+  .btn-primary {
+    @apply btn bg-green text-white hover:bg-green-hover;
+  }
+
+  .btn-secondary {
+    @apply btn bg-red text-white hover:bg-red-hover;
+  }
+
+  .card {
+    @apply rounded-md border border-line bg-surface p-[18px] shadow-card md:p-6;
+  }
+
+  .field {
+    @apply w-full min-h-12 rounded-sm border border-line bg-elevated py-3 pe-3.5 ps-12 text-base text-fg outline-none transition duration-normal ease-standard placeholder:text-muted focus:border-green;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn {
+    transition: none;
+  }
+}
