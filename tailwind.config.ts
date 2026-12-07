@@ -5,47 +5,45 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "#000000",
-        elevated: "#0C0C0C",
-        surface: "#141414",
-        "surface-soft": "#1C1C1C",
-        fg: "#FFFFFF",
-        muted: "#FFFFFFB8",
-        subtle: "#FFFFFF8F",
-        line: "#FFFFFF29",
         green: {
           DEFAULT: "#007A3D",
-          hover: "#00964B",
+          dark: "#005A2B",
         },
-        red: {
-          DEFAULT: "#CE1126",
-          hover: "#A80E1F",
-        },
+        "red-accent": "#CE1126",
+        night: "#1A1A1A",
+        sand: "#F7F4EF",
+        gold: "#D4AF37",
+        silver: "#C0C0C0",
       },
       fontFamily: {
-        sans: ["var(--font-tajawal)", "Arial", "sans-serif"],
-        latin: ["var(--font-inter)", "Arial", "sans-serif"],
-        display: ["var(--font-rajdhani)", "var(--font-inter)", "sans-serif"],
-      },
-      borderRadius: {
-        sm: "6px",
-        md: "10px",
-        lg: "16px",
+        sans: ["var(--font-tajawal)", "system-ui", "sans-serif"],
+        latin: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        card: "0 12px 32px rgba(0, 0, 0, 0.24)",
+        glass: "0 8px 32px 0 rgba(0, 122, 61, 0.1)",
+        subtle: "0 10px 30px rgba(0, 0, 0, 0.12)",
       },
-      transitionDuration: {
-        fast: "180ms",
-        normal: "260ms",
-        slow: "600ms",
+      keyframes: {
+        floaty: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-10px)" },
+        },
+        drift: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-20px)" },
+        },
+        "spin-slow": {
+          to: { transform: "rotate(360deg)" },
+        },
       },
-      transitionTimingFunction: {
-        standard: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+      animation: {
+        floaty: "floaty 6s ease-in-out infinite",
+        drift: "drift 7s ease-in-out infinite",
+        "spin-slow": "spin-slow 18s linear infinite",
+        "scroll-cue": "floaty 2s ease-in-out infinite",
       },
       maxWidth: {
-        content: "1200px",
-        measure: "680px",
+        measure: "42rem",
       },
     },
   },

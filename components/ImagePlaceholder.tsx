@@ -1,11 +1,17 @@
-export function ImagePlaceholder({ label }: { label: string }) {
+import Image from "next/image";
+
+const photos = ["/gallery/event-01.jpg", "/gallery/event-02.jpg", "/gallery/event-03.jpg", "/gallery/event-04.jpg"] as const;
+
+export function ImagePlaceholder({ label, index }: { label: string; index: number }) {
+  const src = photos[index % photos.length];
+
   return (
-    <div
-      role="img"
-      aria-label={label}
-      className="flex h-full w-full items-center justify-center border border-dashed border-white/25 bg-surface px-3 text-center"
-    >
-      <span className="text-xs font-medium uppercase leading-tight tracking-wide text-subtle">{label}</span>
-    </div>
+    <Image
+      src={src}
+      alt={label}
+      fill
+      sizes="(max-width: 640px) 220px, 400px"
+      className="object-cover"
+    />
   );
 }

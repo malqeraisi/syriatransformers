@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
+import { deliverBookingEmails } from "@/lib/booking-mail";
 import { eventTypeValues, type EventType, type Locale } from "@/lib/content";
 
 export const runtime = "nodejs";
@@ -116,16 +117,27 @@ export async function POST(request: Request) {
 
   const directory = path.join(process.cwd(), "data");
   const file = path.join(directory, "bookings.json");
-  await mkdir(directory, { recursive: true });
-  let existing: Booking[] = [];
+  let saved = false;
   try {
-    existing = JSON.parse(await readFile(file, "utf8")) as Booking[];
-    if (!Array.isArray(existing)) existing = [];
+    await mkdir(directory, { recursive: true });
+    let existing: Booking[] = [];
+    try {
+      existing = JSON.parse(await readFile(file, "utf8")) as Booking[];
+      if (!Array.isArray(existing)) existing = [];
+    } catch {
+      existing = [];
+    }
+    existing.push(booking);
+    await writeFile(file, JSON.stringify(existing, null, 2), "utf8");
+    saved = true;
   } catch {
-    existing = [];
+    console.error("Booking could not be saved", booking.id);
   }
-  existing.push(booking);
-  await writeFile(file, JSON.stringify(existing, null, 2), "utf8");
+
+  const delivery = await deliverBookingEmails(booking);
+  if (!saved && !delivery.anySent) {
+    return NextResponse.json({ ok: false }, { status: 502 });
+  }
 
   return NextResponse.json({ ok: true });
 }

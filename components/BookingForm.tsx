@@ -1,17 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
-import {
-  eventTypeValues,
-  type Dictionary,
-  type EventType,
-  type Locale,
-} from "@/lib/content";
+import { Calendar, Clock, Mail, MapPin, MessageSquare, Phone, Sparkles, User } from "lucide-react";
+import { Children, cloneElement, isValidElement, useId, useMemo, useState } from "react";
+import type { FormEvent, ReactElement, ReactNode } from "react";
+import { Reveal } from "@/components/Reveal";
+import { eventTypeValues, type Dictionary, type EventType, type Locale } from "@/lib/content";
 
 type Errors = Partial<Record<"name" | "email" | "phone" | "eventType" | "date" | "time" | "location" | "form", string>>;
-
-const fieldClass = "field";
 
 function todayInDamascus() {
   return new Intl.DateTimeFormat("en-CA", {
@@ -20,14 +15,6 @@ function todayInDamascus() {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
-}
-
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <span className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-green" aria-hidden="true">
-      {children}
-    </span>
-  );
 }
 
 export function BookingForm({ locale, t }: { locale: Locale; t: Dictionary }) {
@@ -90,19 +77,24 @@ export function BookingForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   }
 
   return (
-    <section id="book" dir={locale === "en" ? "ltr" : "rtl"} lang={locale === "en" ? "en" : "ar"} className="section relative overflow-hidden bg-elevated">
-      <div className="shell max-w-5xl">
-        <div className="mx-auto max-w-measure text-center">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-fg">{copy.eyebrow}</p>
-          <h2 className="mt-3 text-[29px] font-bold leading-[1.2] text-fg lg:text-4xl">{copy.title}</h2>
-          <p className="mt-4 text-base leading-relaxed text-muted lg:text-lg">{copy.intro}</p>
-        </div>
+    <section id="book" dir={locale === "en" ? "ltr" : "rtl"} lang={locale === "en" ? "en" : "ar"} className="bg-gray-100 py-12 sm:py-16 md:py-24 lg:py-32">
+      <div className="shell">
+        <Reveal className="mb-8 text-center sm:mb-12">
+          <p className="inline-flex items-center gap-2 rounded-full border-2 border-green bg-white px-3 py-2 text-xs font-medium text-night shadow-lg sm:px-4 sm:text-sm">
+            <Sparkles className="h-3 w-3 text-green sm:h-4 sm:w-4" aria-hidden="true" />
+            {copy.eyebrow}
+          </p>
+          <h2 className="mx-auto mt-4 max-w-4xl bg-gradient-to-r from-green via-red-accent to-green bg-clip-text px-4 text-3xl font-bold text-transparent sm:text-4xl md:text-5xl lg:text-6xl">
+            {copy.title}
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl px-4 text-base text-gray-500 sm:text-lg md:text-xl">{copy.intro}</p>
+        </Reveal>
 
-        <div className="card mt-8">
+        <div className="rounded-2xl border-2 border-green/20 bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-8 md:p-10">
           {done ? (
             <div className="py-10 text-center" role="status">
-              <p className="text-[22px] font-bold text-fg">{copy.successTitle}</p>
-              <p className="mx-auto mt-3 max-w-measure text-muted">{copy.successBody}</p>
+              <p className="text-2xl font-bold text-night sm:text-3xl">{copy.successTitle}</p>
+              <p className="mx-auto mt-3 max-w-2xl text-gray-500">{copy.successBody}</p>
               <button type="button" className="btn-primary mt-6" onClick={() => setDone(false)}>
                 {copy.another}
               </button>
@@ -114,33 +106,19 @@ export function BookingForm({ locale, t }: { locale: Locale; t: Dictionary }) {
                 <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
               </div>
 
-              <fieldset className="space-y-4">
-                <legend className="text-lg font-semibold text-fg">{copy.personal}</legend>
-                <Field label={copy.name} error={errors.name} required>
-                  <Icon>
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21a8 8 0 0 0-16 0" /><circle cx="12" cy="7" r="4" /></svg>
-                  </Icon>
-                  <input className={fieldClass} name="name" type="text" required autoComplete="name" placeholder={copy.namePlaceholder} aria-invalid={Boolean(errors.name)} />
+              <fieldset className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <legend className="mb-2 text-lg font-bold text-night md:col-span-2">{copy.personal}</legend>
+                <Field label={copy.name} error={errors.name} required icon={<User className="h-5 w-5" />}>
+                  <input className="field" name="name" type="text" required autoComplete="name" placeholder={copy.namePlaceholder} />
                 </Field>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label={copy.email} error={errors.email} required>
-                    <Icon>
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
-                    </Icon>
-                    <input className={fieldClass} name="email" type="email" required autoComplete="email" placeholder={copy.emailPlaceholder} aria-invalid={Boolean(errors.email)} />
-                  </Field>
-                  <Field label={copy.phone} error={errors.phone} required>
-                    <Icon>
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" /></svg>
-                    </Icon>
-                    <input className={fieldClass} name="phone" type="tel" required autoComplete="tel" placeholder={copy.phonePlaceholder} aria-invalid={Boolean(errors.phone)} />
-                  </Field>
-                </div>
-                <Field label={copy.eventType} error={errors.eventType} required>
-                  <Icon>
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16v12H4z" /><path d="M8 6V4h8v2" /></svg>
-                  </Icon>
-                  <select className={`${fieldClass} appearance-none`} name="eventType" required defaultValue="" aria-invalid={Boolean(errors.eventType)}>
+                <Field label={copy.phone} error={errors.phone} required icon={<Phone className="h-5 w-5" />}>
+                  <input className="field" name="phone" type="tel" required autoComplete="tel" placeholder={copy.phonePlaceholder} />
+                </Field>
+                <Field label={copy.email} error={errors.email} required icon={<Mail className="h-5 w-5" />}>
+                  <input className="field" name="email" type="email" required autoComplete="email" placeholder={copy.emailPlaceholder} />
+                </Field>
+                <Field label={copy.eventType} error={errors.eventType} required icon={<Sparkles className="h-5 w-5" />}>
+                  <select className="field appearance-none" name="eventType" required defaultValue="">
                     <option value="" disabled>
                       {copy.eventTypePlaceholder}
                     </option>
@@ -153,50 +131,34 @@ export function BookingForm({ locale, t }: { locale: Locale; t: Dictionary }) {
                 </Field>
               </fieldset>
 
-              <fieldset className="space-y-4">
-                <legend className="text-lg font-semibold text-fg">{copy.details}</legend>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label={copy.date} error={errors.date} required>
-                    <Icon>
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
-                    </Icon>
-                    <input className={fieldClass} name="eventDate" type="date" required min={minDate} aria-invalid={Boolean(errors.date)} />
-                  </Field>
-                  <Field label={copy.time} error={errors.time} required>
-                    <Icon>
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v6l4 2" /></svg>
-                    </Icon>
-                    <input className={fieldClass} name="eventTime" type="time" required aria-invalid={Boolean(errors.time)} />
-                  </Field>
-                </div>
-                <Field label={copy.location} error={errors.location} required>
-                  <Icon>
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
-                  </Icon>
-                  <input className={fieldClass} name="location" type="text" required placeholder={copy.locationPlaceholder} aria-invalid={Boolean(errors.location)} />
+              <fieldset className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <legend className="mb-2 text-lg font-bold text-night md:col-span-2">{copy.details}</legend>
+                <Field label={copy.date} error={errors.date} required icon={<Calendar className="h-5 w-5" />}>
+                  <input className="field" name="eventDate" type="date" required min={minDate} />
                 </Field>
-                <Field label={copy.message}>
-                  <Icon>
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 5h14v10H8l-3 3z" /></svg>
-                  </Icon>
-                  <textarea className={`${fieldClass} min-h-32 resize-y py-4`} name="message" rows={4} maxLength={2000} placeholder={copy.messagePlaceholder} />
+                <Field label={copy.time} error={errors.time} required icon={<Clock className="h-5 w-5" />}>
+                  <input className="field" name="eventTime" type="time" required />
+                </Field>
+                <Field label={copy.location} error={errors.location} required icon={<MapPin className="h-5 w-5" />} className="md:col-span-2">
+                  <input className="field" name="location" type="text" required placeholder={copy.locationPlaceholder} />
+                </Field>
+                <Field label={copy.message} icon={<MessageSquare className="h-5 w-5" />} className="md:col-span-2">
+                  <textarea className="field min-h-32 resize-y py-4" name="message" rows={4} maxLength={2000} placeholder={copy.messagePlaceholder} />
                 </Field>
               </fieldset>
 
               {errors.form ? (
-                <p className="rounded-sm border border-red bg-red/15 px-4 py-3 text-sm text-fg" role="alert">
+                <p className="rounded-xl border-2 border-red-500 bg-red-50 px-4 py-3 text-sm text-red-600" role="alert">
                   {errors.form}
                 </p>
               ) : null}
 
-              <button
-                type="submit"
-                disabled={pending}
-                className="btn-primary w-full disabled:opacity-60 sm:w-auto"
-              >
-                {pending ? copy.sending : copy.submit}
-              </button>
-              <p className="text-sm leading-relaxed text-muted">{copy.secure}</p>
+              <div className="flex flex-col gap-4 md:items-end">
+                <button type="submit" disabled={pending} className="btn-primary md:ms-auto">
+                  {pending ? copy.sending : copy.submit}
+                </button>
+                <p className="text-sm leading-relaxed text-gray-500 md:text-end">{copy.secure}</p>
+              </div>
             </form>
           )}
         </div>
@@ -209,21 +171,44 @@ function Field({
   label,
   error,
   required,
+  icon,
+  className,
   children,
 }: {
   label: string;
   error?: string;
   required?: boolean;
+  icon: ReactNode;
+  className?: string;
   children: ReactNode;
 }) {
+  const errorId = useId();
+  const described = error ? errorId : undefined;
+  const controls = Children.map(children, (child) => {
+    if (!isValidElement(child)) return child;
+    return cloneElement(child as ReactElement<{ "aria-invalid"?: boolean; "aria-describedby"?: string }>, {
+      "aria-invalid": Boolean(error),
+      "aria-describedby": described,
+    });
+  });
+
   return (
-    <label className="block text-start">
-      <span className="mb-2 block text-sm font-semibold text-fg">
+    <label className={`block text-start ${className ?? ""}`}>
+      <span className="mb-2 block text-sm font-medium text-night">
         {label}
-        {required ? <span className="text-red"> *</span> : null}
+        {required ? <span className="text-green"> *</span> : null}
       </span>
-      <span className="relative block">{children}</span>
-      {error ? <span className="mt-1 block text-sm text-fg">{error}</span> : null}
+      <span className="relative block">
+        <span className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-green" aria-hidden="true">
+          {icon}
+        </span>
+        {controls}
+      </span>
+      {error ? (
+        <span id={errorId} className="mt-1 block text-sm text-red-500">
+          {error}
+        </span>
+      ) : null}
     </label>
   );
 }

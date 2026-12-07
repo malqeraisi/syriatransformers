@@ -1,572 +1,291 @@
-# SYRIA TRANSFORMERS
-## Website Design System & UI Specification
-**Version:** 1.0  
-**Purpose:** Single source of truth for Cursor when implementing and refining the Syria Transformers website.
+# Layout and design system
 
----
+Reusable visual system for a single-page robotic entertainment site in the same family as this one. Swap brand name, logo, copy, and gallery photos. Keep the structure, tokens, and component recipes below.
 
-## 1. Project principles
+Stack: Next.js App Router, Tailwind CSS 3, `motion` (Framer Motion), Lucide icons, Inter.
 
-### Primary reference
-- Reference website: https://www.qheroes.co
-- Before implementation, inspect the live reference and document its actual page structure, navigation, section order, content hierarchy, and interaction patterns.
-- **The reference website determines the structure. This document determines the Syria Transformers visual system.**
-- Preserve the reference's information architecture and customer journey. Do not invent a different business model or remove meaningful sections.
-- Where the reference site's exact styling conflicts with this design system, preserve its recognizable layout and apply the tokens below consistently.
+## Page shell
 
-### Brand direction
-A premium live-entertainment brand combining:
-- Futuristic, mechanical, cinematic visual language.
-- Authentic Syrian identity and Damascene architectural references.
-- Clear, family-friendly commercial communication.
-- Strong visual impact without looking like a fan page, gaming interface, or tourism portal.
+Vertical stack, one page, anchor navigation. `body` is a column with `min-h-screen`. Main content is white; the footer is night black.
 
-### Core brand attributes
-**Powerful · Cinematic · Professional · Welcoming · Syrian**
-
-### Tagline
-**Heroes Come to Life.**
-
----
-
-## 2. Logo and brand assets
-
-### Logo placeholder
-Until the owner supplies the final logo:
-- Use a neutral placeholder reading `SYRIA TRANSFORMERS LOGO`.
-- Keep the placeholder in the same location and approximate aspect ratio as the logo in the reference website.
-- Do not create, redraw, approximate, or AI-generate a robot-head logo.
-- Do not use the Qatar Transformers or Q-Heroes logo as the final Syria Transformers logo.
-- Implement the logo as a replaceable asset through one central component, e.g. `BrandLogo`.
-- Use an SVG or transparent PNG when the final artwork is supplied.
-
-### Flag
-Use the current Syrian flag design specified by the owner: horizontal green, white, and black stripes with three red stars centered on the white stripe.
-- Use the flag only as a small supporting brand detail.
-- Never use the flag as a large page background.
-- Do not recolor the flag or alter the number, shape, or placement of its stars.
-
-### Asset folders
-Recommended structure:
-```text
-public/
-  brand/
-    logo-placeholder.svg
-    syria-flag.svg
-  images/
-    damascus/
-    characters/
-    services/
-    events/
+```
+Navigation          fixed, z-50
+main#main-content   flex-1, bg-white, text-night
+  Hero              #home
+  Gallery           #characters
+  How it works      #how-it-works
+  Booking form      #book
+  CTA band
+Footer              #contact
 ```
 
-All supplied character photographs must be treated as the source of truth for those physical costumes. Do not replace them with unrelated movie renders or generated lookalikes.
+Skip link sits fixed at `top-4 left-4`, visually hidden until focus, then a white pill with a green border.
 
----
+Content width is always `w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`. Sections do not share one wrapper; each section owns its own container so a full-bleed strip (gallery carousel, CTA band, footer) can escape the margin.
 
-## 3. Color system
+Section vertical rhythm:
 
-Use CSS variables/design tokens. Do not introduce one-off colors without a clear reason.
+| Section | Background | Padding |
+| --- | --- | --- |
+| Hero | `bg-white` | `min-h-screen`, `pt-16 sm:pt-20`, content `py-12 sm:py-16` |
+| Gallery | `bg-gray-100` | `py-12 sm:py-16 md:py-24` |
+| How it works | `bg-white` | `py-12 sm:py-16 md:py-24` |
+| Booking | `bg-gray-100` | `py-12 sm:py-16 md:py-24 lg:py-32` |
+| CTA | green gradient | `py-16 sm:py-24 md:py-32` |
+| Footer | `bg-night` | `py-12 sm:py-14 md:py-16` |
 
-### Core palette
+Alternate light bands: white, gray-100, white, gray-100, then a full-bleed green close, then a black footer.
 
-| Token | Hex | Use |
-|---|---:|---|
-| `--color-bg` | `#090C10` | Main page background |
-| `--color-bg-elevated` | `#111820` | Elevated sections and panels |
-| `--color-surface` | `#171F28` | Cards, menus, form surfaces |
-| `--color-surface-soft` | `#202A35` | Hover surfaces and subtle contrast |
-| `--color-text` | `#F4F6F8` | Primary text on dark backgrounds |
-| `--color-text-muted` | `#AAB4BF` | Secondary text |
-| `--color-text-subtle` | `#7E8995` | Captions and metadata |
-| `--color-border` | `#303B47` | Dividers, outlines, card borders |
-| `--color-silver` | `#C5CDD5` | Metallic highlights and secondary UI |
-| `--color-silver-bright` | `#E5E9ED` | High-emphasis metallic detail |
-| `--color-red` | `#B72D35` | Primary brand accent / key CTA |
-| `--color-red-hover` | `#D13A43` | Hover state |
-| `--color-green` | `#247A4B` | Restrained Syrian identity accent |
-| `--color-sand` | `#C5A77B` | Damascene stone / heritage accent |
-| `--color-white` | `#FFFFFF` | Text on red buttons and high-contrast details |
+## Breakpoints
 
-### Color usage rules
-- Approximately 75% dark neutrals, 15% imagery/silver, 10% accent colors.
-- Red is the main interactive accent. Green and sand are supporting accents.
-- Do not use bright green and red together as large blocks; this can make the site look like a flag-themed portal.
-- Do not use gradients as a substitute for good photography.
-- Use metallic silver for borders, small highlights, icon strokes, and selected headings—not for long paragraphs.
-- Ensure WCAG-friendly text contrast. Never use muted grey for essential small text.
+Tailwind defaults. Mobile first.
 
-### Optional gradient tokens
-Use sparingly:
-```css
---gradient-hero: linear-gradient(
-  90deg,
-  rgba(5, 8, 12, 0.92) 0%,
-  rgba(5, 8, 12, 0.66) 48%,
-  rgba(5, 8, 12, 0.16) 100%
-);
+| Token | Width | Use |
+| --- | --- | --- |
+| default | < 640px | Stacked CTAs, smaller type, 3 hero frames |
+| `sm` | 640px | Two-column CTAs, all 5 hero frames, nav brand on one line |
+| `md` | 768px | Desktop nav, 3-column steps, larger frames |
+| `lg` | 1024px | Wider gaps, 3-column footer |
 
---gradient-section: linear-gradient(
-  180deg,
-  rgba(9, 12, 16, 0) 0%,
-  rgba(9, 12, 16, 0.92) 100%
-);
+Touch targets are at least 44px. Primary buttons use `min-h-[48px]`.
+
+## Color
+
+Syrian flag-inspired palette: green, white, black, and red (including the three red stars). Use green as the main interactive/brand color, red sparingly as a secondary highlight, white for clean surfaces and contrast, and black/night for cinematic depth. Do not add unrelated brand accent colors.
+
+Use the Syrian flag palette as the brand identity: green, white, black, and red. Green is the primary accent and CTA color; red is the secondary accent inspired by the flag’s three red stars. Night is near-black for text on light surfaces and the footer fill. Surfaces are white and `gray-100`. Remove gold and silver from active branding; they may remain only as unused legacy tokens.
+
+| Token | Hex | Tailwind | Role |
+| --- | --- | --- | --- |
+| Green | `#007A3D` | `green` / `--color-green` | Primary brand accent, borders, icons, links, scrollbar, selection, primary CTA |
+| Red | `#CE1126` | `red-accent` / `--color-red` | Secondary accent, small highlights, flag-star details, hover accents |
+| Green dark | `#005A2B` | `green-dark` | Deeper green for gradients and pressed/hover states |
+| Night | `#1A1A1A` | `night` / `--color-night` | Body text, footer background |
+| Sand | `#F7F4EF` (Tailwind) / `#F5E6D3` (CSS var) | `sand` | Warm neutral, rarely used |
+| Gold | `#D4AF37` | `gold` | Reserved |
+| Silver | `#C0C0C0` | `silver` | Reserved |
+| Gray 100 | `#F5F5F5` | `bg-gray-100` | Alternate section bands |
+| White | `#FFFFFF` | `bg-white` | Primary surface |
+
+CSS variables live on `:root` in `app/globals.css`. Tailwind colors live in `tailwind.config.ts`. When both exist, components use Tailwind classes.
+
+### Gradients
+
+Primary button and the CTA band:
+
+```
+linear-gradient(135deg, #007A3D 0%, #000000 100%)
 ```
 
----
+Button hover:
 
-## 4. Typography
-
-### Font families
-Use fonts that support Arabic and Latin cleanly.
-
-**Arabic primary:** `Tajawal`  
-**Latin display / short headings:** `Rajdhani`  
-**Latin body and UI:** `Inter`
-
-Load from a reliable local asset or a font provider. Include sensible fallbacks:
-```css
-font-family: "Tajawal", "Arial", sans-serif;       /* Arabic */
-font-family: "Rajdhani", "Inter", sans-serif;      /* Latin display */
-font-family: "Inter", "Arial", sans-serif;         /* Latin UI/body */
+```
+linear-gradient(135deg, #008F4C 0%, #111111 100%)
 ```
 
-Use `Tajawal` for Arabic headings and body copy. Use `Rajdhani` only for short Latin headings, numbers, and compact labels. Do not force Latin display fonts onto Arabic text.
+Headline accent (second line of the hero title), clipped to text:
 
-### Type scale — desktop
-
-| Style | Size | Weight | Line height | Typical use |
-|---|---:|---:|---:|---|
-| Display XL | 64 px | 700 | 1.05 | Homepage hero title |
-| Display L | 56 px | 700 | 1.08 | Major campaign heading |
-| H1 | 48 px | 700 | 1.15 | Page title |
-| H2 | 36 px | 700 | 1.2 | Main section title |
-| H3 | 28 px | 700 | 1.25 | Card/section heading |
-| H4 | 22 px | 600 | 1.3 | Subsection heading |
-| Lead | 20 px | 400–500 | 1.65 | Intro paragraph |
-| Body L | 18 px | 400 | 1.7 | Main body |
-| Body | 16 px | 400 | 1.7 | Default body |
-| Body S | 14 px | 400 | 1.6 | Supporting copy |
-| Label | 13 px | 600 | 1.4 | Form labels / tags |
-| Caption | 12 px | 400 | 1.5 | Metadata only |
-
-### Type scale — mobile
-
-| Style | Size |
-|---|---:|
-| Display XL | 42 px |
-| Display L | 38 px |
-| H1 | 34 px |
-| H2 | 29 px |
-| H3 | 23 px |
-| H4 | 19 px |
-| Lead | 18 px |
-| Body L | 17 px |
-| Body | 16 px |
-| Body S | 14 px |
-| Label | 13 px |
-| Caption | 12 px |
-
-### Typography rules
-- Body text should generally be 16–18 px; never make important paragraphs smaller than 14 px.
-- Use sentence case for headings unless the actual reference site consistently uses another treatment.
-- Keep paragraphs to a comfortable reading width (about 60–75 characters).
-- Avoid long all-caps headings. Use uppercase only for short English labels or the brand wordmark.
-- Arabic text must use correct RTL direction, punctuation, and spacing.
-- Do not simulate bold text with letter spacing or excessive text shadows.
-
----
-
-## 5. Layout, grid, and spacing
-
-### Main containers
-- Maximum content width: `1200px`.
-- Wide hero / full-bleed media: `1440px` or viewport width.
-- Desktop side padding: `64px`.
-- Tablet side padding: `32px`.
-- Mobile side padding: `20px`.
-- Text measure: `680px` maximum for long descriptions.
-
-### Spacing scale
-Use multiples of 4 px.
-
-| Token | Value |
-|---|---:|
-| `space-1` | 4 px |
-| `space-2` | 8 px |
-| `space-3` | 12 px |
-| `space-4` | 16 px |
-| `space-5` | 20 px |
-| `space-6` | 24 px |
-| `space-8` | 32 px |
-| `space-10` | 40 px |
-| `space-12` | 48 px |
-| `space-16` | 64 px |
-| `space-20` | 80 px |
-| `space-24` | 96 px |
-| `space-30` | 120 px |
-
-### Section spacing
-- Desktop section padding: `88px 0`.
-- Tablet section padding: `68px 0`.
-- Mobile section padding: `52px 0`.
-- Compact sections may use 64px desktop / 40px mobile.
-- Keep consistent vertical rhythm across every page.
-
-### Grid
-- Desktop: 12-column grid.
-- Tablet: 8-column grid.
-- Mobile: 4-column grid.
-- Standard card gap: 24px desktop, 16px mobile.
-- Use consistent card heights within the same row where practical.
-
----
-
-## 6. Responsive breakpoints
-
-Use these breakpoints consistently:
-```css
---bp-mobile: 480px;
---bp-tablet: 768px;
---bp-desktop: 1024px;
---bp-wide: 1280px;
+```
+linear-gradient(135deg, #CE1126 0%, #000000 100%)
 ```
 
-Behavior:
-- Below 768px: collapse desktop navigation into a mobile menu; stack multi-column sections; maintain readable hero text.
-- 768–1023px: use tablet layouts and reduce section padding.
-- 1024–1279px: standard desktop layout with narrower gutters.
-- 1280px and above: use the full content width, capped at 1200px for normal content.
-- No horizontal scrolling at any breakpoint.
-- Test Arabic RTL and English LTR independently at mobile, tablet, and desktop sizes.
+Footer bottom rule:
 
----
-
-## 7. Header and navigation
-
-Follow the reference website's navigation structure and item order.
-
-Visual behavior:
-- Desktop header height target: 84px.
-- Mobile header height target: 72px.
-- Keep the logo placeholder in the reference logo position.
-- Navigation text: 15–16px, weight 600.
-- Use clear active, hover, and focus states.
-- Keep the language switcher visible and easy to use.
-- Use a red primary CTA only if the reference includes a prominent booking/contact action.
-- Header may become sticky only if the reference behavior supports it; if sticky, use a subtle dark translucent surface and a thin bottom border.
-- Mobile menu must be keyboard accessible and close after navigation.
-
----
-
-## 8. Buttons and links
-
-### Primary button
-- Height: 50px desktop, 48px mobile.
-- Horizontal padding: 24px.
-- Background: `--color-red`.
-- Text: white, 15–16px, weight 700.
-- Border radius: 6px.
-- Hover: `--color-red-hover`, slight brightness increase.
-- Focus: visible 2px outline with offset.
-- Active: slight downward press, no dramatic scaling.
-
-### Secondary button
-- Transparent or dark surface.
-- 1px border: `--color-silver`.
-- Text: `--color-text`.
-- Same height and radius as primary.
-
-### Text link
-- 15–16px, weight 600.
-- Use underline on hover or a clear color change.
-- Do not make ordinary text look like a button.
-
-All buttons and links must perform their stated action. No decorative non-functional CTAs.
-
----
-
-## 9. Cards, panels, and borders
-
-### Standard card
-- Background: `--color-surface`.
-- Border: 1px solid `--color-border`.
-- Radius: 10px.
-- Padding: 24px desktop / 18px mobile.
-- Image ratio: 4:3 or 3:4 depending on the subject.
-- Hover: subtle border brightening and small elevation; avoid large zoom effects.
-
-### Image card
-- Use high-quality photography.
-- Use a consistent aspect ratio within each gallery.
-- Add a dark overlay only when text sits on top of the image.
-- Keep text contrast high and avoid placing copy over visually busy areas.
-
-### Dividers
-- 1px solid `--color-border`.
-- Use generous spacing around dividers.
-- Avoid decorative lines on every component.
-
----
-
-## 10. Photography and art direction
-
-### Damascus imagery
-Use real, correctly identified photographs of:
-- Umayyad Mosque.
-- Old Damascus streets.
-- Al-Hamidiyah Souq.
-- Azem Palace.
-- Damascus Citadel.
-- Bab Touma.
-- Straight Street.
-- Mount Qasioun.
-- Damascene Sword Monument / Umayyad Square, where relevant.
-
-Do not label generic Middle Eastern architecture as a Damascus landmark. Do not use a photograph of another city as Damascus.
-
-### Image treatment
-- Cinematic, high contrast, realistic color grading.
-- Preserve recognizable architectural details.
-- Prefer dusk, night, golden-hour, or naturally dramatic lighting where appropriate.
-- Do not apply a heavy red/green tint to every photograph.
-- Use dark overlays for legibility, not to hide poor image quality.
-
-### Character photography
-- The owner's four supplied costume photographs are the authoritative references for the actual characters.
-- Preserve each costume's real design, colors, proportions, and distinctive details.
-- Do not substitute unrelated movie renders or AI-generated alternatives.
-- Do not distort the costumes or imply they are full-size CGI robots if they are human-operated suits.
-- Use licensed/authorized assets for any third-party characters, names, and marks used commercially.
-
-### Image ratios
-| Use | Ratio |
-|---|---|
-| Homepage hero | 16:9 or full viewport |
-| Service cards | 4:3 |
-| Character cards | 3:4 |
-| Gallery tiles | 4:3 |
-| Wide promotional banner | 21:9 |
-| Mobile hero | 4:5 or 3:4 crop |
-
----
-
-## 11. Hero section
-
-Follow the reference site's hero composition and content hierarchy.
-
-If the reference supports a full-width hero:
-- Desktop minimum height: 680px; target 78–90vh.
-- Mobile minimum height: 600px.
-- Use one strong image/video focal point.
-- Keep important character/landmark details away from text.
-- Add a directional dark overlay for readability.
-- Hero title: Display XL desktop / 42px mobile.
-- Supporting text: 18–20px desktop / 16–17px mobile.
-- Use no more than two primary actions.
-- Avoid auto-playing audio.
-- If using video, provide a poster image and reduced-motion fallback.
-
-Suggested content:
-**Syria Transformers**  
-**Heroes Come to Life.**
-
-Use this copy only where it fits the reference website's actual hero structure.
-
----
-
-## 12. Forms and booking inquiries
-
-Keep form structure aligned with the reference website. If a booking form exists, preserve its role and adapt fields to the Syrian business.
-
-Suggested fields only where appropriate:
-- Full name.
-- Phone / WhatsApp.
-- Email.
-- Event city / location.
-- Event date.
-- Event type.
-- Requested character(s).
-- Message.
-
-Field styling:
-- Minimum height: 48px.
-- Input padding: 12px 14px.
-- Background: `--color-bg-elevated`.
-- Border: 1px solid `--color-border`.
-- Radius: 6px.
-- Label: 14px, weight 600.
-- Focus border: `--color-silver`.
-- Error text: clear, readable, and associated with the field.
-- Provide success and error states.
-- Do not claim a booking is confirmed when the form only submits an inquiry.
-- Do not invent phone numbers, addresses, email addresses, or social profiles. Use clearly marked configuration placeholders.
-
----
-
-## 13. Arabic and English behavior
-
-- Arabic is the default language.
-- Arabic pages use `dir="rtl"` and correct RTL layout behavior.
-- English pages use `dir="ltr"`.
-- Do not simply right-align English or left-align Arabic; implement true direction-aware layouts.
-- Use logical CSS properties (`margin-inline`, `padding-inline`, `inset-inline`) rather than hard-coded left/right where possible.
-- Mirror directional icons only when their meaning is directional.
-- Do not mirror logos, character images, flags, or photographs.
-- Ensure the language switcher preserves the equivalent page when possible.
-- All visible content must be translated professionally; no mixed-language placeholder copy in production.
-
----
-
-## 14. Motion and interaction
-
-Use restrained, premium motion:
-- Transition duration: 180–280ms for UI controls.
-- Section reveal: 400–700ms, subtle opacity/translate.
-- Image hover: very slight scale (maximum 1.03).
-- Avoid constant floating, spinning, flashing, or excessive parallax.
-- Avoid scroll hijacking.
-- Respect `prefers-reduced-motion`.
-- Ensure animation does not delay access to navigation or content.
-
-Suggested easing:
-```css
---ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
---duration-fast: 180ms;
---duration-normal: 260ms;
---duration-slow: 600ms;
+```
+bg-gradient-to-r from-green via-white to-red-accent
 ```
 
----
+A 1px line, full width.
 
-## 15. Icons
+Selection is green with white text. Focus ring is `2px solid` green, offset 2px. Scrollbar track is night; thumb is green, 10px, radius 5px.
 
-- Use one consistent icon library (Lucide or the project's existing icon system).
-- Default icon size: 20px.
-- Small inline icon: 16px.
-- Large feature icon: 28–32px.
-- Stroke width: approximately 1.8–2px.
-- Do not mix emoji, outline icons, and unrelated filled icon styles in the same interface.
-- Use icons only where they improve recognition or usability.
+## Type
 
----
+Font: Inter, loaded with `next/font/google`, `subsets: ["latin"]`. Fallback: `system-ui, sans-serif`.
 
-## 16. Footer
+Body line height: `1.6`. UI copy is `font-medium`. Headlines are `font-bold`. Brand wordmark is `uppercase` and `tracking-tight` in the nav, `uppercase` in the footer.
 
-Preserve the reference website's footer information architecture and layout.
+| Role | Classes |
+| --- | --- |
+| Hero title | `text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight` |
+| Section title | `text-3xl sm:text-4xl md:text-5xl font-bold text-night` |
+| CTA / booking title | `text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold` |
+| Section subtitle | `text-base sm:text-lg md:text-xl text-gray-500 max-w-2xl mx-auto` |
+| Hero subtitle | `text-base sm:text-lg md:text-xl lg:text-2xl text-night/80 max-w-3xl mx-auto leading-relaxed` |
+| Body / card copy | `text-sm sm:text-base text-gray-500 leading-relaxed` |
+| Badge label | `text-xs sm:text-sm font-medium` |
+| Button | `text-base sm:text-lg font-medium` (CTA band uses `font-bold`) |
+| Footer link | `text-sm text-gray-400` |
+| Legal | `text-xs sm:text-sm text-gray-400` |
 
-Adapt content to Syria Transformers:
-- Brand logo placeholder.
-- Short company description.
-- Navigation links.
-- Services links, if present in the reference.
-- Contact placeholders.
-- Social links only when supplied.
-- Copyright line.
-- Syrian identity detail used subtly.
+Headlines stay night on light backgrounds and white on the green CTA and the night footer. Muted copy is `text-gray-500` on light and `text-gray-400` on night.
 
-Do not invent company registration details, addresses, or contact information.
+## Shape, elevation, borders
 
----
+Pills are the signature shape. Cards are softly rounded. Inputs match the cards.
 
-## 17. Accessibility and quality
+| Element | Radius | Border | Shadow |
+| --- | --- | --- | --- |
+| Badge | `rounded-full` | `border` or `border-2 border-green` | `shadow-lg` or `shadow-glass` |
+| Primary button | `rounded-full` | none | `shadow-lg shadow-green/50` |
+| Secondary button | `rounded-full` | `border border-green/50` | `shadow-sm`, hover `shadow-lg` |
+| Photo frame | square crop, `border-4 border-white` | white | `shadow-xl` |
+| Step card | `rounded-xl sm:rounded-2xl` | `border-2 border-green` | hover `shadow-lg shadow-green/20` |
+| Form card | `rounded-2xl sm:rounded-3xl` | `border-2 border-green/20` | `shadow-2xl` |
+| Input | `rounded-xl` | `border-2 border-green/20` | ring `ring-green/20` on focus |
+| Gallery tile | `rounded-xl sm:rounded-2xl` | `border-2 sm:border-4 border-white` | none |
+| Footer social | `rounded-lg` | none | none |
+| Mobile nav item | `rounded-lg` | none | none |
 
-Minimum requirements:
-- Semantic HTML.
-- Keyboard-accessible navigation and forms.
-- Visible focus indicators.
-- Descriptive image alt text.
-- Proper heading order.
-- Sufficient color contrast.
-- Form labels and useful validation.
-- No text embedded in images for essential content.
-- Avoid layout shift from images and fonts.
-- Optimize image sizes and use modern formats where supported.
-- Lazy-load below-the-fold images.
-- Keep hero/LCP image appropriately prioritized.
+`shadow-glass` is `0 8px 32px 0 rgba(0, 122, 61, 0.1)`. `shadow-subtle` is `0 10px 30px rgba(0,0,0,0.12)`.
 
----
+Glass surfaces: `bg-white/60 backdrop-blur-md border border-green/30` (hero badge) and `bg-white/50 backdrop-blur-sm` (secondary button). Scrolled nav: `bg-white/5 backdrop-blur-2xl border-b border-white/30`.
 
-## 18. CSS token starter
+## Buttons
 
-Implement these tokens centrally (adapt only when the framework requires a different syntax):
+Primary, used in nav, hero, how-it-works, and the booking submit:
 
-```css
-:root {
-  color-scheme: dark;
+- Pill, white text, green gradient above
+- Hover scale `1.05`, gradient shifts to the hover pair, shadow `shadow-green/50`
+- Press scale `0.95`
+- Optional white sheen: an `absolute inset-0 bg-white/20` that slides from `-100%` to `100%` on hover over `0.5s`
+- Full width on mobile (`w-full`), `sm:w-auto`
+- Horizontal padding `px-6 sm:px-8`, vertical `py-4`
 
-  --color-bg: #090C10;
-  --color-bg-elevated: #111820;
-  --color-surface: #171F28;
-  --color-surface-soft: #202A35;
+Secondary:
 
-  --color-text: #F4F6F8;
-  --color-text-muted: #AAB4BF;
-  --color-text-subtle: #7E8995;
+- Pill, `text-night`, translucent white fill, green border at 50% opacity
+- Hover: solid white, full green border
 
-  --color-border: #303B47;
-  --color-silver: #C5CDD5;
-  --color-silver-bright: #E5E9ED;
+On the green CTA band, invert the primary: white fill, green text, `font-bold`, `shadow-2xl shadow-black/30`. WhatsApp is a green pill (`bg-green-500`, hover `bg-green-600`).
 
-  --color-red: #B72D35;
-  --color-red-hover: #D13A43;
-  --color-green: #247A4B;
-  --color-sand: #C5A77B;
-  --color-white: #FFFFFF;
+Disabled submit: `opacity-50`, no hover gradient.
 
-  --font-ar: "Tajawal", Arial, sans-serif;
-  --font-latin-display: "Rajdhani", "Inter", sans-serif;
-  --font-latin-body: "Inter", Arial, sans-serif;
+## Badges
 
-  --container-width: 1200px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+Inline pill, centered above a headline.
 
-  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.24);
+Light sections:
 
-  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duration-fast: 180ms;
-  --duration-normal: 260ms;
-  --duration-slow: 600ms;
-}
-```
+`inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-white border-2 border-green rounded-full shadow-lg`
 
----
+Icon `w-3 h-3 sm:w-4 sm:h-4 text-green`. Label `text-xs sm:text-sm text-night font-medium`.
 
-## 19. Cursor implementation workflow
+Hero badge is glass instead of a solid border: `bg-white/60 backdrop-blur-md border border-green/30 shadow-glass`.
 
-Cursor must follow this sequence:
+On the green band: `bg-white/20 backdrop-blur-sm border border-white/30`, white icon and label.
 
-### Phase A — Audit
-1. Inspect the existing repository and identify the framework.
-2. Open and inspect https://www.qheroes.co.
-3. Record every accessible page, navigation item, section, and reusable pattern.
-4. Compare the reference structure with the current project.
-5. Report missing information before inventing it.
+## Section header
 
-### Phase B — Design foundation
-1. Add the centralized color, typography, spacing, radius, and breakpoint tokens.
-2. Add the replaceable logo placeholder component.
-3. Set up Arabic/English direction and font loading.
-4. Create reusable buttons, cards, section headings, containers, and form controls.
-5. Confirm the same tokens are used across all pages.
+Centered block, `mb-8 sm:mb-12 md:mb-16`. Optional badge, then title, then subtitle. Fade and rise 20px over `0.6s` when the section enters view. Title and subtitle get `px-4` so they do not touch the screen edge.
 
-### Phase C — Build
-1. Reproduce the reference site's page structure and section order.
-2. Adapt text and imagery to Syria Transformers.
-3. Use authentic Syrian/Damascus photographs.
-4. Integrate the owner's supplied character photographs without redesigning the costumes.
-5. Implement all responsive and language behavior.
+## Navigation
 
-### Phase D — QA
-1. Compare every page against the reference structure.
-2. Test at 1440px, 1280px, 1024px, 768px, 390px, and 360px widths.
-3. Test Arabic RTL and English LTR on all page types.
-4. Check buttons, forms, links, menus, and language switching.
-5. Fix inconsistent spacing, typography, image ratios, and colors.
-6. Verify no Qatar/Q-Heroes branding or Qatar-specific content remains, except where explicitly required as internal reference.
-7. Provide a short completion report listing pages implemented, placeholders remaining, and anything blocked.
+Fixed `top-0 inset-x-0 z-50`. Height `h-16 sm:h-20`. Transparent at the top of the page. After 50px of scroll, switch to the glass bar. Transition `duration-300`.
 
-### Final instruction
-Do not make arbitrary styling decisions page by page. Every page must use this shared design system. If a new component is needed, define its reusable style and tokens before using it elsewhere.
+Left: logo link. Mark is `w-16 h-16 sm:w-20 sm:h-20`, `object-contain`, hover scale `1.10`. Wordmark is hidden as a single line below `sm`; on small screens it breaks on the hyphen (`Q-` / `Heroes`) at `text-sm font-bold uppercase`.
+
+Center-right, `md` and up: text links `text-night font-medium text-sm lg:text-base`, gap `gap-6 lg:gap-8`. Hover color green. Underline is a `h-0.5 bg-green` bar that grows from `w-0` to `w-full`. Then the primary “Book Now” pill.
+
+Below `md`: a 44px icon button (`Menu` / `X`). The panel is white, `border-t border-green/20`, items `py-3 px-4 rounded-lg`, last item the primary pill. Close on outside click, Escape (return focus to the button), or link click. Scroll the target into view after 100ms so the panel can close first.
+
+## Hero
+
+`relative min-h-screen overflow-hidden bg-white`, centered content, top padding equal to the nav height.
+
+Layers, back to front:
+
+1. Atmosphere at `opacity-50` on mobile and full opacity from `sm`: star field, about 30 floating particles, geometric shapes. All `pointer-events-none` and behind content.
+2. Robot line-art silhouettes in green at about 10% opacity, slow float and rotate. A larger silhouette on the right is desktop only (`hidden lg:block`, `opacity-5`).
+3. Framed photos. White 4px frame, `shadow-xl`, `overflow-hidden`, `pointer-events-none`, `z-[1]`. Each frame is a fixed square with a slight rotation (`rotate` between about -14deg and 8deg). Image uses `fill` and `object-cover` inside an inner `relative w-full h-full` so the outer absolute box keeps its position. The last two frames are `hidden sm:block`.
+4. Content column, `relative z-10`, centered: glass badge, logo (`w-72 h-72` up to `md:w-[30rem] md:h-[30rem]`, `object-contain drop-shadow-2xl`), two-line headline, subtitle, then a button row (`flex-col` until `sm`, then `flex-row`, `gap-3 sm:gap-4`).
+5. Scroll cue, desktop only: a green chevron at `bottom-8`, bobbing 10px over 2s.
+
+Headline motion: fade and rise, delays staggered about 0.2s apart (badge, logo, title, subtitle, buttons). Respect `prefers-reduced-motion`.
+
+## Gallery
+
+Header stays in the `max-w-7xl` container. The carousel is a sibling, `w-full overflow-hidden`, so it runs edge to edge. `mt-8 sm:mt-10` separates it from the title.
+
+Tiles: `flex-shrink-0`, widths `280px / 350px / 400px`, heights `350px / 450px / 500px`, gap `gap-4 sm:gap-6`. Duplicate the list three times. Animate `x` from `0` to `-(count * cardStride)` on a linear infinite loop (~30s). Stride is about 300px on small screens and 420px from `sm`.
+
+## How it works
+
+Three steps in `grid-cols-1 md:grid-cols-3`, gap `gap-6 sm:gap-8 lg:gap-12`. Each card is white with a green border. Inside: a 80–96px circle, green icon, green number badge overlapping the top-right (`border-2 border-white`, white type). Hover lifts the circle slightly and rotates it 5deg; the card border shifts to `red-accent`.
+
+Between cards, a faint arrow: vertical on mobile, horizontal from `md`. A primary pill sits under the grid.
+
+## Booking
+
+Centered badge and gradient headline (`from-green via-red-accent to-green`, `bg-clip-text text-transparent`). The form sits in a white card, max width follows the section (`max-w-5xl` is used by the CTA; the form card is inside the page container).
+
+Fields are a 1-column grid, `md:grid-cols-2`, `gap-6`. Label `text-sm font-medium text-night mb-2`. Required mark is green. Icon is absolutely centered on the left at `left: 1rem`. Input padding `pl-12 pr-4 py-3 sm:py-4`. Error state swaps green for `red-500`. Submit is the primary pill, right-aligned on `md`.
+
+Alternate contact chips under the form are white pills with a green or green border.
+
+## CTA band
+
+Full-bleed gradient `#007A3D` to `#000000`. White headline, white/90 body, max `max-w-5xl` centered. About 40 particles. On `md` and up, two outlined shapes rotate slowly (a rounded square and a diamond via `clip-path`). Dot grid at 10% white.
+
+Buttons: inverted white primary, then a green WhatsApp pill. Below them, a row of glass tiles (`bg-white/10 border border-white/20 rounded-xl min-h-[56px]`) for phone, mail, and area.
+
+## Footer
+
+`bg-night text-white`. Two blurred green orbs at 5% opacity, one top-left and one bottom-right, `w-96 h-96 blur-3xl`.
+
+Grid: 1 column, `sm:grid-cols-2`, `lg:grid-cols-3`. Column one is brand (logo 40–48px, uppercase name, gray-400 blurb, social row). Column two is quick links; a 4px green dot fades in on hover. Column three is contact: phone, mail, map pin. Icons `w-4 h-4 sm:w-5 sm:h-5`.
+
+Social buttons are `w-10 h-10` (min 44px), `bg-white/10 rounded-lg`, hover tinted with the network color at 25% opacity.
+
+Divider `border-t border-white/10`. Copyright left, “made in …” right, stacked until `md`. Close with the green–white–red hairline.
+
+## Motion
+
+Library: `motion`. Entrance is almost always opacity 0 to 1 plus 20–30px of `y`, duration `0.5–0.8s`, `ease` default. Lists stagger by `0.1–0.15s`. Viewport animations use `once: true`.
+
+| Motion | Values |
+| --- | --- |
+| Hover grow | `scale: 1.05` |
+| Press | `scale: 0.95` |
+| Float | `y: [0, -10, 0]` or `-20px`, 6–7s, `easeInOut`, infinite |
+| Scroll cue | `y: [0, 10, 0]`, 2s |
+| Glow blob | `scale: [1, 1.2, 1]`, opacity `[0.5, 0.8, 0.5]`, 5s |
+| Slow spin | 15–20s linear, infinite |
+| Gallery | linear `x` loop, ~30s |
+
+`BackgroundGlow` places `w-96 h-96` blurred circles. Pass Tailwind color names (`green`, `red-accent`) and positions such as `top-1/4 left-0`. Opacity on the layer is usually `opacity-5` in content sections and higher in the footer. Optional patterns: 50px green grid, or a drifting dot grid.
+
+Turn off infinite motion when `useReducedMotion()` is true. Global CSS also sets `scroll-behavior: auto` under `prefers-reduced-motion`.
+
+## Iconography
+
+Lucide, outline, green on light surfaces and white on green or night. Common set: `Sparkles`, `Play`, `ChevronDown`, `Phone`, `Mail`, `MapPin`, `Calendar`, `CheckCircle`, `PartyPopper`, `Menu`, `X`, `Heart`, `User`, `Zap`. Social marks that Lucide does not cover (TikTok) are inline SVGs at `w-5 h-5`.
+
+## Imagery
+
+Logo: square asset, transparent background, `object-contain`. Never crop it.
+
+Photos: event stills, `object-cover`, inside a framed square or a gallery tile. Frames sit behind the hero copy (`z-[1]` vs content `z-10`) and do not receive pointer events.
+
+Decorative robot art is inline SVG, stroke about 2, green gradient `#007A3D` to `#CE1126`, fill opacity 0.2–0.5. Keep it under 10% opacity so it never competes with type.
+
+## Accessibility
+
+- One `h1` in the hero. Section titles are `h2`. Footer groups are `h3` / `h4`.
+- Main has `id="main-content"` and can take focus after the skip link.
+- Icon-only controls need `aria-label`. External links use `target="_blank"` and `rel="noopener noreferrer"`.
+- Form fields use a real `label`, `aria-invalid`, and `aria-describedby` when there is an error.
+- Focus visible is always the green ring. Do not remove outlines on buttons without replacing them.
+
+## What to change for a sister site
+
+Keep every token, radius, gradient, and section order. Replace only:
+
+- Brand name and the hyphenation rule in the mobile wordmark
+- Logo file (transparent PNG, same square treatment)
+- Hero headline, subtitle, and badge line
+- Gallery image list
+- Contact constants: phone, WhatsApp, email, social URLs, service area
+- Step copy and service list
+
+Keep the Syrian flag palette consistent; green is primary and red is a restrained secondary accent. Do not switch headlines to a display serif. Do not square off the pills.

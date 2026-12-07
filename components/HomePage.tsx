@@ -33,12 +33,12 @@ export function HomePage({ locale }: { locale: Locale }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:bg-surface focus:px-6 focus:py-3 focus:font-bold focus:text-fg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:border-2 focus:border-green focus:bg-white focus:px-6 focus:py-3 focus:font-medium focus:text-night"
       >
         {t.skip}
       </a>
       <Header locale={locale} t={t} />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 bg-white text-night outline-none">
         <Hero locale={locale} t={t} />
         <Gallery t={t} />
         <HowItWorks locale={locale} t={t} />

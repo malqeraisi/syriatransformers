@@ -18,14 +18,14 @@ export default async function OpenGraphImage() {
           height: "100%",
           display: "flex",
           alignItems: "center",
-          background: "#000000",
-          color: "#FFFFFF",
+          background: "#FFFFFF",
+          color: "#1A1A1A",
           padding: "72px 80px",
         }}
       >
         <img src={src} width={420} height={420} alt="" />
         <div style={{ display: "flex", flexDirection: "column", marginLeft: 48 }}>
-          <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, color: "#FFFFFF" }}>LIVE CHARACTER ENTERTAINMENT</div>
+          <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, color: "#007A3D" }}>LIVE CHARACTER ENTERTAINMENT</div>
           <div style={{ display: "flex", fontSize: 68, fontWeight: 700, marginTop: 18, lineHeight: 1 }}>SYRIA TRANSFORMERS</div>
           <div style={{ display: "flex", width: 120, height: 6, marginTop: 32, background: "#007A3D" }} />
         </div>

@@ -1,44 +1,67 @@
+"use client";
+
+import { ChevronDown, Play } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { Atmosphere } from "@/components/Atmosphere";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ImagePlaceholder } from "@/components/ImagePlaceholder";
-import { Motifs } from "@/components/Motifs";
 import { SyriaFlag } from "@/components/SyriaFlag";
 import type { Dictionary, Locale } from "@/lib/content";
 import { contact } from "@/lib/site";
 
 const frames = [
-  "start-[4%] top-[16%] z-[1] hidden -rotate-6 sm:block sm:h-52 sm:w-40 md:h-64 md:w-48",
-  "end-3 top-[4.75rem] z-[1] h-24 w-[4.5rem] rotate-6 sm:end-[4%] sm:top-[20%] sm:h-52 sm:w-40 md:h-60 md:w-44",
-  "start-[2%] top-[42%] z-[1] hidden -rotate-[8deg] md:block md:h-56 md:w-40 lg:h-60 lg:w-44",
-  "end-[10%] bottom-[12%] z-[1] hidden rotate-[5deg] sm:block sm:h-48 sm:w-36 md:h-60 md:w-44",
-  "start-[14%] bottom-[14%] z-[1] hidden -rotate-3 xl:block xl:h-52 xl:w-40",
+  "start-[-16%] top-[7%] z-[1] h-56 w-56 -rotate-6 sm:start-[12%] sm:top-[8%] sm:h-60 sm:w-60 md:h-72 md:w-72 lg:start-[16%] lg:h-80 lg:w-80",
+  "end-[-18%] top-[56%] z-[1] h-52 w-52 rotate-6 sm:end-[12%] sm:top-[8%] sm:h-56 sm:w-56 md:h-72 md:w-72 lg:end-[16%] lg:h-80 lg:w-80",
+  "start-[-12%] bottom-[3%] z-[1] h-56 w-56 -rotate-6 sm:start-[14%] sm:bottom-1 sm:h-56 sm:w-56 md:h-64 md:w-64 lg:start-[20%] lg:h-72 lg:w-72",
+  "end-[12%] bottom-1 z-[1] hidden rotate-6 sm:block sm:end-[14%] sm:h-56 sm:w-56 md:h-64 md:w-64 lg:end-[20%] lg:h-72 lg:w-72",
 ];
 
 export function Hero({ locale, t }: { locale: Locale; t: Dictionary }) {
   const demoExternal = contact.demoUrl.length > 0;
+  const reduce = useReducedMotion();
+
+  const rise = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 24 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, delay },
+        };
 
   return (
-    <section id="home" className="relative flex min-h-[600px] items-center justify-center overflow-hidden bg-bg pt-[72px] lg:min-h-[78vh] lg:pt-[84px]">
-      <Motifs />
-      <div className="pointer-events-none absolute inset-0" style={{ background: "var(--gradient-hero)" }} aria-hidden="true" />
+    <section id="home" className="relative flex min-h-screen flex-col items-center overflow-clip bg-white pt-16 sm:pt-20">
+      <Atmosphere />
 
       {frames.map((frame, index) => (
-        <div key={frame} className={`absolute overflow-hidden rounded-md border border-line bg-surface shadow-card ${frame}`}>
-          <ImagePlaceholder label={`HERO IMAGE ${String(index + 1).padStart(2, "0")}`} />
+        <div key={frame} className={`pointer-events-none absolute overflow-hidden border-4 border-white shadow-xl ${frame}`}>
+          <ImagePlaceholder label={`HERO IMAGE ${String(index + 1).padStart(2, "0")}`} index={index} />
         </div>
       ))}
 
-      <div className="shell relative z-10 flex max-w-3xl flex-col items-center py-16 text-center">
-        <BrandLogo variant="hero" />
-        <p className="mt-6 inline-flex items-center gap-2 rounded-sm border border-line bg-surface/90 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-          <SyriaFlag className="h-4 w-6" />
+      <div className="shell relative z-10 flex flex-col items-center py-12 text-center sm:py-16">
+        <motion.p
+          {...rise(0)}
+          className="inline-flex items-center gap-2 rounded-full border border-green/30 bg-white/60 px-3 py-2 text-xs font-medium text-night shadow-glass backdrop-blur-md sm:px-4 sm:text-sm"
+        >
+          <SyriaFlag className="h-3 w-5 sm:h-4 sm:w-6" />
           {t.hero.badge}
-        </p>
-        <h1 dir={locale === "en" ? "ltr" : "rtl"} className={`mt-5 text-[42px] font-bold leading-[1.05] text-fg lg:text-[64px] ${locale === "en" ? "uppercase" : ""}`}>
+        </motion.p>
+        <motion.div {...rise(0.2)} className="mt-4">
+          <BrandLogo variant="hero" />
+        </motion.div>
+        <motion.h1
+          {...rise(0.4)}
+          dir={locale === "en" ? "ltr" : "rtl"}
+          className="mt-4 text-3xl font-bold leading-tight text-night sm:text-5xl md:text-6xl lg:text-7xl"
+        >
           {t.hero.titleLead}
-          <span className="mt-1 block text-green">{t.hero.titleAccent}</span>
-        </h1>
-        <p className="mt-5 max-w-measure text-[17px] leading-relaxed text-muted lg:text-xl">{t.hero.subtitle}</p>
-        <div className="mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <span className="text-gradient mt-1 block">{t.hero.titleAccent}</span>
+        </motion.h1>
+        <motion.p {...rise(0.6)} className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-night/80 sm:text-lg md:text-xl lg:text-2xl">
+          {t.hero.subtitle}
+        </motion.p>
+        <motion.div {...rise(0.8)} className="mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
           <a href="#book" className="btn-primary">
             {t.hero.book}
           </a>
@@ -47,15 +70,18 @@ export function Hero({ locale, t }: { locale: Locale; t: Dictionary }) {
             {...(demoExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className="btn-secondary"
           >
+            <Play className="me-2 h-4 w-4 text-green" aria-hidden="true" />
             {t.hero.demo}
           </a>
-        </div>
+        </motion.div>
       </div>
 
-      <a href="#characters" aria-label={t.hero.scroll} className="absolute bottom-6 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 items-center justify-center text-fg">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+      <a
+        href="#characters"
+        aria-label={t.hero.scroll}
+        className="absolute bottom-8 left-1/2 z-10 hidden h-11 w-11 -translate-x-1/2 items-center justify-center text-green md:flex"
+      >
+        <ChevronDown className="h-6 w-6 animate-scroll-cue motion-reduce:animate-none" aria-hidden="true" />
       </a>
     </section>
   );
