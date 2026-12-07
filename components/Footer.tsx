@@ -109,7 +109,8 @@ export function Footer({ locale, t, contact }: { locale: Locale; t: Dictionary; 
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-white sm:h-5 sm:w-5" aria-hidden="true" />
               {contact.email ? (
                 <a href={`mailto:${contact.email}`} className="hover:text-white">
-                  {contact.email}
+                  <span className="block text-white">{t.booking.email}</span>
+                  <bdi dir="ltr">{contact.email}</bdi>
                 </a>
               ) : (
                 <span>
