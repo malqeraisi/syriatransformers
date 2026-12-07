@@ -115,23 +115,25 @@ export async function POST(request: Request) {
     message,
   };
 
-  const directory = path.join(process.cwd(), "data");
-  const file = path.join(directory, "bookings.json");
   let saved = false;
-  try {
-    await mkdir(directory, { recursive: true });
-    let existing: Booking[] = [];
+  if (!process.env.VERCEL) {
+    const directory = path.join(process.cwd(), "data");
+    const file = path.join(directory, "bookings.json");
     try {
-      existing = JSON.parse(await readFile(file, "utf8")) as Booking[];
-      if (!Array.isArray(existing)) existing = [];
+      await mkdir(directory, { recursive: true });
+      let existing: Booking[] = [];
+      try {
+        existing = JSON.parse(await readFile(file, "utf8")) as Booking[];
+        if (!Array.isArray(existing)) existing = [];
+      } catch {
+        existing = [];
+      }
+      existing.push(booking);
+      await writeFile(file, JSON.stringify(existing, null, 2), "utf8");
+      saved = true;
     } catch {
-      existing = [];
+      console.error("Booking could not be saved", booking.id);
     }
-    existing.push(booking);
-    await writeFile(file, JSON.stringify(existing, null, 2), "utf8");
-    saved = true;
-  } catch {
-    console.error("Booking could not be saved", booking.id);
   }
 
   const delivery = await deliverBookingEmails(booking);

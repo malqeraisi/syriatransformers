@@ -76,9 +76,34 @@ function headerSafe(value: string) {
   return value.replace(/[\r\n]+/g, " ").trim();
 }
 
-function senderAddress(from: string) {
-  const wrapped = from.match(/<([^>]+)>/);
-  return (wrapped?.[1] ?? from).trim();
+function unwrap(value: string) {
+  let current = value.replace(/[\r\n]+/g, " ").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").trim();
+  while (
+    (current.startsWith('"') && current.endsWith('"')) ||
+    (current.startsWith("'") && current.endsWith("'"))
+  ) {
+    current = current.slice(1, -1).trim();
+  }
+  return current;
+}
+
+function normalizeFrom(value: string) {
+  const from = unwrap(value);
+  const formatted = /^(?:[^<>]+<[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+>|[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)$/;
+  if (formatted.test(from)) return from;
+  const email = from.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)?.[0];
+  if (!email) return "";
+  const name = from
+    .replace(email, "")
+    .replace(/[<>"']/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return name ? `${name} <${email}>` : email;
+}
+
+function normalizeEmail(value: string) {
+  const email = unwrap(value).replace(/[<>]/g, "").trim();
+  return isEmail(email) ? email : "";
 }
 
 function isEmail(value: string) {
@@ -188,10 +213,10 @@ async function sendOne(
 
 export async function deliverBookingEmails(booking: BookingMail) {
   const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
-  const from = headerSafe(process.env.EMAIL_FROM ?? "");
-  const admin = headerSafe(process.env.ADMIN_EMAIL ?? "");
+  const from = normalizeFrom(process.env.EMAIL_FROM ?? "");
+  const admin = normalizeEmail(process.env.ADMIN_EMAIL ?? "");
 
-  if (!apiKey || !from || !isEmail(senderAddress(from))) {
+  if (!apiKey || !from) {
     console.error("Resend is not configured. Set RESEND_API_KEY and EMAIL_FROM.");
     return { anySent: false };
   }
